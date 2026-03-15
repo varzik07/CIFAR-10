@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# Data (too large for git)
+data/
+
+# Outputs
+outputs/checkpoints/
+outputs/plots/*.png
+outputs/gradcam/*.png
+outputs/training_history.json
+outputs/metrics.json
+
+# Environments
+.env
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter checkpoints
+.ipynb_checkpoints/

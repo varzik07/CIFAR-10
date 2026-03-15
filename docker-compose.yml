@@ -1,0 +1,92 @@
+version: "3.9"
+
+services:
+
+  # ── Training ──────────────────────────────────────────────────────────────
+  train:
+    build:
+      context: .
+      target: runtime
+    image: cifar10-classification:latest
+    container_name: cifar10_train
+    command: python src/train.py --epochs 30
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+    environment:
+      - PYTHONPATH=/app
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: "no"
+
+  # ── Evaluation ────────────────────────────────────────────────────────────
+  evaluate:
+    build:
+      context: .
+      target: runtime
+    image: cifar10-classification:latest
+    container_name: cifar10_eval
+    command: python src/evaluate.py
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+    environment:
+      - PYTHONPATH=/app
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    depends_on:
+      train:
+        condition: service_completed_successfully
+    restart: "no"
+
+  # ── GradCAM Visualization ─────────────────────────────────────────────────
+  gradcam:
+    build:
+      context: .
+      target: runtime
+    image: cifar10-classification:latest
+    container_name: cifar10_gradcam
+    command: python src/visualize.py
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+    environment:
+      - PYTHONPATH=/app
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    depends_on:
+      evaluate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  # ── CPU-only: train without GPU ───────────────────────────────────────────
+  train-cpu:
+    build:
+      context: .
+      target: runtime
+    image: cifar10-classification:latest
+    container_name: cifar10_train_cpu
+    command: python src/train.py --epochs 10
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+    environment:
+      - PYTHONPATH=/app
+    profiles:
+      - cpu
+    restart: "no"
